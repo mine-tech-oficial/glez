@@ -123,6 +123,7 @@ struct Attributes {
     deprecated: Deprecation,
     external_erlang: Option<(EcoString, EcoString, SrcSpan)>,
     external_javascript: Option<(EcoString, EcoString, SrcSpan)>,
+    external_scheme: Option<(EcoString, EcoString, SrcSpan)>,
     internal: InternalAttribute,
 }
 
@@ -135,6 +136,7 @@ impl Attributes {
         match target {
             Target::Erlang => self.external_erlang.is_some(),
             Target::JavaScript => self.external_javascript.is_some(),
+            Target::Scheme => self.external_scheme.is_some(),
         }
     }
 
@@ -142,6 +144,7 @@ impl Attributes {
         match target {
             Target::Erlang => self.external_erlang = ext,
             Target::JavaScript => self.external_javascript = ext,
+            Target::Scheme => self.external_scheme = ext,
         }
     }
 }
@@ -2147,12 +2150,15 @@ where
             deprecation: std::mem::take(&mut attributes.deprecated),
             external_erlang: attributes.external_erlang.take(),
             external_javascript: attributes.external_javascript.take(),
+            external_scheme: attributes.external_scheme.take(),
             implementations: Implementations {
                 gleam: true,
                 can_run_on_erlang: true,
                 can_run_on_javascript: true,
+                can_run_on_scheme: true,
                 uses_erlang_externals: false,
                 uses_javascript_externals: false,
+                uses_scheme_externals: false,
             },
             purity: Purity::Pure,
         })))
@@ -3007,8 +3013,10 @@ where
                         gleam: true,
                         can_run_on_erlang: true,
                         can_run_on_javascript: true,
+                        can_run_on_scheme: true,
                         uses_erlang_externals: false,
                         uses_javascript_externals: false,
+                        uses_scheme_externals: false,
                     },
                 })))
             }

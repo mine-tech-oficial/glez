@@ -1,0 +1,30 @@
+---
+source: compiler-core/src/javascript/tests/consts.rs
+assertion_line: 44
+expression: "\npub type X {\n  X(Int, List(String))\n}\n\npub const x = X(1, [\"1\"])\npub const y = X(1, [])\n        "
+snapshot_kind: text
+---
+----- SOURCE CODE
+
+pub type X {
+  X(Int, List(String))
+}
+
+pub const x = X(1, ["1"])
+pub const y = X(1, [])
+        
+
+----- COMPILED JAVASCRIPT
+import { toList, CustomType as $CustomType } from "../gleam.mjs";
+
+export class X extends $CustomType {
+  constructor($0, $1) {
+    super();
+    this[0] = $0;
+    this[1] = $1;
+  }
+}
+
+export const x = /* @__PURE__ */ new X(1, /* @__PURE__ */ toList(["1"]));
+
+export const y = /* @__PURE__ */ new X(1, /* @__PURE__ */ toList([]));

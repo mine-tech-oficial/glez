@@ -2,7 +2,7 @@ mod decision;
 mod expression;
 mod import;
 #[cfg(test)]
-mod tests;
+pub mod tests;
 mod typescript;
 
 use num_bigint::BigInt;

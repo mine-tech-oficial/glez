@@ -8,6 +8,7 @@ use crate::{
     io::FileSystemWriter,
     javascript::{self, ModuleConfig},
     line_numbers::LineNumbers,
+    scheme,
 };
 use ecow::EcoString;
 use erlang::escape_atom_string;
@@ -264,6 +265,76 @@ impl<'a> JavaScript<'a> {
             stdlib_package,
         });
         tracing::debug!(name = ?js_name, "Generated js module");
+        writer.write(&path, &output)
+    }
+}
+
+#[derive(Debug)]
+pub struct Scheme<'a> {
+    output_directory: &'a Utf8Path,
+    prelude_location: &'a Utf8Path,
+    project_root: &'a Utf8Path,
+}
+
+impl<'a> Scheme<'a> {
+    pub fn new(
+        output_directory: &'a Utf8Path,
+        prelude_location: &'a Utf8Path,
+        project_root: &'a Utf8Path,
+    ) -> Self {
+        Self {
+            output_directory,
+            prelude_location,
+            project_root,
+        }
+    }
+
+    pub fn render(
+        &self,
+        writer: &impl FileSystemWriter,
+        modules: &[Module],
+        stdlib_package: StdlibPackage,
+    ) -> Result<()> {
+        for module in modules {
+            let name = module.name.clone();
+            self.scheme_library(writer, module, &name, stdlib_package)?
+        }
+        self.write_prelude(writer)?;
+        Ok(())
+    }
+
+    fn write_prelude(&self, writer: &impl FileSystemWriter) -> Result<()> {
+        let rexport = format!("export * from \"{}\";\n", self.prelude_location);
+        let prelude_path = &self.output_directory.join("gleam.sls");
+
+        // This check skips unnecessary `gleam.mjs` writes which confuse
+        // watchers and HMR build tools
+        if !writer.exists(prelude_path) {
+            writer.write(prelude_path, &rexport)?;
+        }
+
+        Ok(())
+    }
+
+    fn scheme_library(
+        &self,
+        writer: &impl FileSystemWriter,
+        module: &Module,
+        name: &str,
+        stdlib_package: StdlibPackage,
+    ) -> Result<()> {
+        let name_with_extension = format!("{name}.sls");
+        let path = self.output_directory.join(name_with_extension);
+        let line_numbers = LineNumbers::new(&module.code);
+        let output = scheme::library(scheme::ModuleConfig {
+            module: &module.ast,
+            line_numbers: &line_numbers,
+            path: &module.input_path,
+            project_root: self.project_root,
+            src: &module.code,
+            stdlib_package,
+        });
+        tracing::debug!(name = ?name, "Generated scheme library");
         writer.write(&path, &output)
     }
 }

@@ -1,0 +1,30 @@
+---
+source: compiler-core/src/javascript/tests/custom_types.rs
+assertion_line: 140
+expression: "\npub type Mine {\n  Mine(a: Int, b: Int)\n}\n\npub const labels = Mine(b: 2, a: 1)\npub const no_labels = Mine(3, 4)\n"
+snapshot_kind: text
+---
+----- SOURCE CODE
+
+pub type Mine {
+  Mine(a: Int, b: Int)
+}
+
+pub const labels = Mine(b: 2, a: 1)
+pub const no_labels = Mine(3, 4)
+
+
+----- COMPILED JAVASCRIPT
+import { CustomType as $CustomType } from "../gleam.mjs";
+
+export class Mine extends $CustomType {
+  constructor(a, b) {
+    super();
+    this.a = a;
+    this.b = b;
+  }
+}
+
+export const labels = /* @__PURE__ */ new Mine(1, 2);
+
+export const no_labels = /* @__PURE__ */ new Mine(3, 4);

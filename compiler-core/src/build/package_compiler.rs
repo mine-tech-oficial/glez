@@ -13,7 +13,7 @@ use crate::{
         native_file_copier::NativeFileCopier,
         package_loader::{CodegenRequired, PackageLoader, StaleTracker},
     },
-    codegen::{Erlang, ErlangApp, JavaScript, TypeScriptDeclarations},
+    codegen::{Erlang, ErlangApp, JavaScript, Scheme, TypeScriptDeclarations},
     config::PackageConfig,
     dep_tree, error,
     io::{BeamCompiler, CommandExecutor, FileSystemReader, FileSystemWriter, Stdio},
@@ -359,6 +359,9 @@ where
             TargetCodegenConfiguration::Erlang { app_file } => {
                 self.perform_erlang_codegen(modules, app_file.as_ref())
             }
+            TargetCodegenConfiguration::Scheme { prelude_location } => {
+                self.perform_scheme_codegen(modules, prelude_location)
+            }
         }
     }
 
@@ -425,6 +428,28 @@ where
         };
 
         JavaScript::new(&self.out, typescript, prelude_location, &self.root).render(
+            &self.io,
+            modules,
+            self.stdlib_package(),
+        )?;
+
+        if self.copy_native_files {
+            self.copy_project_native_files(&self.out, &mut written)?;
+        } else {
+            tracing::debug!("skipping_native_file_copying");
+        }
+
+        Ok(())
+    }
+
+    fn perform_scheme_codegen(
+        &mut self,
+        modules: &[Module],
+        prelude_location: &Utf8Path,
+    ) -> Result<(), Error> {
+        let mut written = HashSet::new();
+
+        Scheme::new(&self.out, prelude_location, &self.root).render(
             &self.io,
             modules,
             self.stdlib_package(),

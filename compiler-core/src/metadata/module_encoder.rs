@@ -442,6 +442,7 @@ impl<'a> ModuleEncoder<'a> {
                 implementations,
                 external_erlang,
                 external_javascript,
+                external_scheme,
                 purity,
             } => {
                 let mut builder = builder.init_module_fn();

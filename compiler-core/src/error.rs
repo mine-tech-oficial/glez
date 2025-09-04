@@ -287,6 +287,9 @@ file_names.iter().map(|x| x.as_str()).join(", "))]
     #[error("The --javascript-prelude flag must be given when compiling to JavaScript")]
     JavaScriptPreludeRequired,
 
+    #[error("The --scheme-prelude flag must be given when compiling to Scheme")]
+    SchemePreludeRequired,
+
     #[error("The modules {unfinished:?} contain todo expressions and so cannot be published")]
     CannotPublishTodo { unfinished: Vec<EcoString> },
 
@@ -3379,6 +3382,7 @@ and there is no implementation for the {} target.\n",
                             match current_target {
                                 Target::Erlang => "Erlang",
                                 Target::JavaScript => "JavaScript",
+                                Target::Scheme => "Scheme",
                             }
                         );
                         let hint = wrap("Did you mean to build for a different target?");
@@ -3407,6 +3411,7 @@ and there is no implementation for the {} target.\n",
                         let target = match target {
                             Target::Erlang => "Erlang",
                             Target::JavaScript => "JavaScript",
+                            Target::Scheme => "Scheme",
                         };
                         let text = wrap_format!(
                             "The `{name}` function is public but doesn't have an \
@@ -4373,6 +4378,10 @@ satisfying {required_version} but you are using v{gleam_version}.",
                         "You can not set a runtime for Erlang. Did you mean to target JavaScript?"
                             .into(),
                     ),
+                    Target::Scheme => Some(
+                        "You can not set a runtime for Scheme. Did you mean to target JavaScript?"
+                            .into(),
+                    ),
                 };
 
                 vec![Diagnostic {
@@ -4388,6 +4397,13 @@ satisfying {required_version} but you are using v{gleam_version}.",
                 title: "JavaScript prelude required".into(),
                 text: "The --javascript-prelude flag must be given when compiling to JavaScript."
                     .into(),
+                level: Level::Error,
+                location: None,
+                hint: None,
+            }],
+            Error::SchemePreludeRequired => vec![Diagnostic {
+                title: "Scheme prelude required".into(),
+                text: "The --scheme-prelude flag must be given when compiling to Scheme.".into(),
                 level: Level::Error,
                 location: None,
                 hint: None,

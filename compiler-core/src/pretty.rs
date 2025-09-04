@@ -810,7 +810,7 @@ impl<'a> Document<'a> {
     }
 
     /// Surrounds a document in two delimiters. Equivalent to
-    /// `docvec![option, self, closed]`.
+    /// `docvec![open, self, closed]`.
     pub fn surround(self, open: impl Documentable<'a>, closed: impl Documentable<'a>) -> Self {
         open.to_doc().append(self).append(closed)
     }

@@ -709,6 +709,7 @@ pub enum ValueConstructorVariant {
         implementations: Implementations,
         external_erlang: Option<(EcoString, EcoString)>,
         external_javascript: Option<(EcoString, EcoString)>,
+        external_scheme: Option<(EcoString, EcoString)>,
         purity: Purity,
     },
 
@@ -855,8 +856,10 @@ impl ValueConstructorVariant {
                 gleam: true,
                 can_run_on_erlang: true,
                 can_run_on_javascript: true,
+                can_run_on_scheme: true,
                 uses_javascript_externals: false,
                 uses_erlang_externals: false,
+                uses_scheme_externals: false,
             },
 
             ValueConstructorVariant::ModuleFn {

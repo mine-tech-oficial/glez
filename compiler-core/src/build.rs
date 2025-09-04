@@ -63,6 +63,9 @@ pub enum Target {
     #[strum(serialize = "javascript", serialize = "js")]
     #[serde(rename = "javascript", alias = "js")]
     JavaScript,
+    #[strum(serialize = "scheme", serialize = "scm")]
+    #[serde(rename = "scheme", alias = "scm")]
+    Scheme,
 }
 
 impl Target {
@@ -148,6 +151,9 @@ pub enum TargetCodegenConfiguration {
     Erlang {
         app_file: Option<ErlangAppCodegenConfiguration>,
     },
+    Scheme {
+        prelude_location: Utf8PathBuf,
+    },
 }
 
 impl TargetCodegenConfiguration {
@@ -155,6 +161,7 @@ impl TargetCodegenConfiguration {
         match self {
             Self::JavaScript { .. } => Target::JavaScript,
             Self::Erlang { .. } => Target::Erlang,
+            Self::Scheme { .. } => Target::Scheme,
         }
     }
 }
